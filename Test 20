@@ -1,0 +1,72 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local hrp = character:WaitForChild("HumanoidRootPart")
+local Workspace = game:GetService("Workspace")
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- GUI
+local screenGui = Instance.new("ScreenGui", playerGui)
+screenGui.Name = "OmidSafeHub"
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0,250,0,200)
+mainFrame.Position = UDim2.new(0.5,-125,0.5,-100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+mainFrame.Active = true
+mainFrame.Draggable = true
+
+local function createButton(name,posY,color)
+    local btn = Instance.new("TextButton", mainFrame)
+    btn.Size = UDim2.new(0.8,0,0,40)
+    btn.Position = UDim2.new(0.1,0,posY,0)
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.Text = name
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 18
+    return btn
+end
+
+-- Buttons
+local godBtn = createButton("Toggle Godmode",0.2,Color3.fromRGB(255,100,100))
+local tpBtn = createButton("Safe Step Teleport",0.5,Color3.fromRGB(255,150,0))
+local destroyBtn = createButton("Destroy GUI",0.75,Color3.fromRGB(255,50,50))
+
+-- Godmode toggle
+local godmode = false
+godBtn.MouseButton1Click:Connect(function()
+    godmode = not godmode
+    if godmode then
+        humanoid.MaxHealth = math.huge
+        humanoid.Health = math.huge
+    else
+        humanoid.MaxHealth = 100
+        humanoid.Health = 100
+    end
+end)
+
+-- Stepwise teleport (idea #1)
+tpBtn.MouseButton1Click:Connect(function()
+    local targetName = "RedLine" -- adjust if needed
+    local target = Workspace:FindFirstChild(targetName) or Workspace:WaitForChild(targetName,5)
+    if target then
+        humanoid.PlatformStand = true
+        local steps = 10
+        local startPos = hrp.Position
+        local delta = (target.Position - startPos)/steps
+        for i = 1, steps do
+            hrp.CFrame = CFrame.new(startPos + delta*i)
+            task.wait(0.05)
+        end
+        hrp.CFrame = CFrame.new(target.Position + Vector3.new(0,2,0))
+        humanoid.PlatformStand = false
+        if godmode then humanoid.Health = humanoid.MaxHealth end
+    else
+        warn("Target not found!")
+    end
+end)
+
+-- Destroy GUI
+destroyBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
